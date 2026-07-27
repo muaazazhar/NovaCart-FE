@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { STORAGE_KEYS } from '@/shared/constants';
+import { filterLegacyMockProductIds } from '@/shared/utils/legacyIds';
 
 interface WishlistState {
   productIds: string[];
@@ -8,7 +9,12 @@ interface WishlistState {
 const loadWishlist = (): string[] => {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.wishlist);
-    return raw ? (JSON.parse(raw) as string[]) : [];
+    const ids = raw ? (JSON.parse(raw) as string[]) : [];
+    const cleaned = filterLegacyMockProductIds(ids);
+    if (cleaned.length !== ids.length) {
+      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(cleaned));
+    }
+    return cleaned;
   } catch {
     return [];
   }

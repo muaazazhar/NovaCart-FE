@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { CartItem } from '@/shared/types';
 import { STORAGE_KEYS } from '@/shared/constants';
+import { filterLegacyMockCartItems } from '@/shared/utils/legacyIds';
 
 interface CartState {
   items: CartItem[];
@@ -9,7 +10,12 @@ interface CartState {
 const loadCart = (): CartItem[] => {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.cart);
-    return raw ? (JSON.parse(raw) as CartItem[]) : [];
+    const items = raw ? (JSON.parse(raw) as CartItem[]) : [];
+    const cleaned = filterLegacyMockCartItems(items);
+    if (cleaned.length !== items.length) {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cleaned));
+    }
+    return cleaned;
   } catch {
     return [];
   }
@@ -71,13 +77,12 @@ const cartSlice = createSlice({
       state,
       action: PayloadAction<{ productId: string; variantId?: string }>,
     ) => {
-      state.items = state.items.filter(
-        (item) =>
-          !(
-            item.productId === action.payload.productId &&
-            item.variantId === action.payload.variantId
-          ),
-      );
+      state.items = state.items.filter((item) => {
+        if (item.productId !== action.payload.productId) return true;
+        // No variant in the action → drop every line for this product.
+        if (action.payload.variantId === undefined) return false;
+        return item.variantId !== action.payload.variantId;
+      });
       persist(state.items);
     },
     clearCart: (state) => {

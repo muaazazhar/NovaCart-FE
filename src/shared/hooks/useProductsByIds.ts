@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAppDispatch } from '@/app/store';
 import { productApi } from '@/features/product/api/productApi';
 import type { Product } from '@/shared/types';
+import { isLegacyMockProductId } from '@/shared/utils/legacyIds';
 
 export const useProductsByIds = (productIds: string[]) => {
   const dispatch = useAppDispatch();
@@ -30,6 +31,9 @@ export const useProductsByIds = (productIds: string[]) => {
     void (async () => {
       const results = await Promise.all(
         uniqueIds.map(async (id) => {
+          if (isLegacyMockProductId(id)) {
+            return { id, product: null };
+          }
           try {
             const product = await dispatch(
               productApi.endpoints.getProductBySlug.initiate(id),

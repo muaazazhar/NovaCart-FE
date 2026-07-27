@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 import { removeFromCart } from '@/features/cart/slice/cartSlice';
 import { useProductsByIds } from '@/shared/hooks/useProductsByIds';
@@ -7,6 +7,7 @@ import type { CartLine } from '@/shared/types';
 export const useCartLines = () => {
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((state) => state.cart.items);
+  const prunedKeyRef = useRef('');
   const productIds = useMemo(
     () => cartItems.map((item) => item.productId),
     [cartItems],
@@ -15,10 +16,30 @@ export const useCartLines = () => {
   const { productsById, missingIds, isLoading } = useProductsByIds(productIds);
 
   useEffect(() => {
-    missingIds.forEach((productId) => {
+    if (isLoading || !cartItems.length) return;
+
+    const unresolved = cartItems.filter((item) => !productsById[item.productId]);
+    if (!unresolved.length) {
+      prunedKeyRef.current = '';
+      return;
+    }
+
+    const key = unresolved
+      .map((item) => `${item.productId}:${item.variantId ?? ''}`)
+      .sort()
+      .join('|');
+
+    if (prunedKeyRef.current === key) return;
+    prunedKeyRef.current = key;
+
+    const productIdsToDrop = [
+      ...new Set([...missingIds, ...unresolved.map((item) => item.productId)]),
+    ];
+
+    productIdsToDrop.forEach((productId) => {
       dispatch(removeFromCart({ productId }));
     });
-  }, [dispatch, missingIds]);
+  }, [cartItems, dispatch, isLoading, missingIds, productsById]);
 
   const lines = useMemo<CartLine[]>(() => {
     if (!cartItems.length) return [];
@@ -49,15 +70,17 @@ export const useCartLines = () => {
     [lines],
   );
 
+  // Badge and page counts stay aligned with resolvable lines.
   const itemCount = useMemo(
-    () => cartItems.reduce((count, item) => count + item.quantity, 0),
-    [cartItems],
+    () => lines.reduce((count, item) => count + item.quantity, 0),
+    [lines],
   );
 
   return {
     lines,
     subtotal,
     itemCount,
+    rawItemCount: cartItems.reduce((count, item) => count + item.quantity, 0),
     isLoading: isLoading && cartItems.length > 0 && lines.length === 0,
   };
 };
