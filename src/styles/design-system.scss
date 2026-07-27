@@ -1,0 +1,68 @@
+/**
+ * Novalith Labs — reusable design-system surface styles.
+ * Prefer Ant Design components + these utilities over one-off styles.
+ */
+
+.nl-card {
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  border-radius: 16px;
+  box-shadow: var(--nl-shadow);
+  padding: 1.5rem;
+}
+
+.nl-card--quiet {
+  box-shadow: none;
+}
+
+.nl-glass {
+  background: var(--nl-surface-elevated);
+  border: 1px solid var(--nl-glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.nl-section {
+  padding: 4rem 0;
+}
+
+.nl-section-title {
+  font-family: var(--nl-heading-font);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--nl-ink);
+  margin: 0 0 0.5rem;
+}
+
+.nl-section-copy {
+  margin: 0;
+  color: var(--nl-muted);
+  max-width: 36rem;
+  line-height: 1.6;
+}
+
+.nl-mono {
+  font-family: var(--nl-mono-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.nl-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--nl-border) 0%,
+    var(--nl-surface) 50%,
+    var(--nl-border) 100%
+  );
+  background-size: 200% 100%;
+  animation: nl-shimmer 1.2s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+@keyframes nl-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

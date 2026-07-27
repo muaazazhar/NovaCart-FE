@@ -1,0 +1,81 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.title {
+  font-family: var(--nc-display-font);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--nc-ink);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+.error {
+  color: var(--nc-accent);
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 0;
+}
+
+.actions {
+  margin-top: 0.5rem;
+}
+
+.footerText {
+  margin: 0;
+  text-align: center;
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+}
+
+.link {
+  color: var(--nc-primary);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.demoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.successBox {
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--nc-primary-soft);
+  border: 1px solid var(--nc-border);
+  color: var(--nc-ink);
+  line-height: 1.6;
+}

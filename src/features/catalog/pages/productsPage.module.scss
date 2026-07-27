@@ -1,0 +1,43 @@
+.sidebar {
+  position: sticky;
+  top: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filterLabel {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nc-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.resultCount {
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+}
+
+.paginationWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}

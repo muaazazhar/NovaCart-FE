@@ -1,0 +1,90 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-surface);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nc-shadow);
+  }
+}
+
+.cardImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.cardBody {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cardTitle {
+  font-family: var(--nc-display-font);
+  font-size: 1.35rem;
+}
+
+.cardDescription {
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.cardMeta {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--nc-primary);
+}
+
+.heroBanner {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  min-height: 220px;
+  margin-bottom: 2rem;
+  border: 1px solid var(--nc-border);
+}
+
+.heroImage {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+}
+
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  background: linear-gradient(to top, rgba(7, 11, 18, 0.75), transparent 55%);
+}
+
+.heroTitle {
+  font-family: var(--nc-display-font);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  color: #f8fafc;
+}
+
+.heroDescription {
+  max-width: 52ch;
+  color: rgba(248, 250, 252, 0.82);
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,41 @@
+.page {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.inner {
+  text-align: center;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.code {
+  font-size: clamp(4rem, 12vw, 6rem);
+  font-family: var(--nc-display-font);
+  line-height: 1;
+  color: var(--nc-primary);
+}
+
+.title {
+  font-family: var(--nc-display-font);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+
+.description {
+  color: var(--nc-muted);
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}

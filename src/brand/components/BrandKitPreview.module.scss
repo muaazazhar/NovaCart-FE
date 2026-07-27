@@ -1,0 +1,75 @@
+.kit {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+.header {
+  margin-bottom: 2.5rem;
+}
+
+.subtitle {
+  margin: 0.75rem 0 0;
+  color: var(--nl-muted);
+  font-size: 0.95rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-bottom: 2.5rem;
+}
+
+.card {
+  border: 1px solid var(--nl-border);
+  border-radius: 16px;
+  background: var(--nl-surface);
+  padding: 1.25rem;
+  box-shadow: var(--nl-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.marks {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--nl-ink);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.swatch {
+  border: 1px solid var(--nl-border);
+  border-radius: 12px;
+  background: var(--nl-surface);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: block;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--nl-border);
+}
+
+.swatchName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--nl-ink);
+}
+
+.swatchValue {
+  font-family: var(--nl-mono-font);
+  font-size: 0.7rem;
+  color: var(--nl-muted);
+}

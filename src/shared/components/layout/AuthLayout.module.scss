@@ -1,0 +1,102 @@
+.layout {
+  min-height: 100dvh;
+  display: grid;
+  background: var(--nc-bg);
+  color: var(--nc-ink);
+  font-family: var(--nc-body-font);
+
+  @media (min-width: 960px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.brandPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem 2rem;
+  overflow: hidden;
+  background: #0f172a;
+  color: #f8fafc;
+
+  @media (max-width: 959px) {
+    min-height: 220px;
+    padding: 2.5rem 1.5rem;
+  }
+}
+
+.brandGlow {
+  position: absolute;
+  inset: auto -10% -20% auto;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.28);
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.brandContent {
+  position: relative;
+  z-index: 1;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin: 0.75rem 0 0;
+}
+
+.brandTitle {
+  font-family: var(--nl-heading-font, var(--nc-display-font));
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  line-height: 1.05;
+  margin: 0;
+}
+
+.brandCopy {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  opacity: 0.9;
+}
+
+.formPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  background: var(--nc-bg);
+}
+
+.formWrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.formCard {
+  background: var(--nc-surface);
+  border: 1px solid var(--nc-border);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--nc-shadow);
+}
+
+@media (max-width: 959px) {
+  .formCard {
+    padding: 1.5rem;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+  }
+}

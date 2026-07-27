@@ -1,0 +1,67 @@
+.wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--nl-border, var(--nc-border));
+}
+
+.loading {
+  min-height: 1px;
+}
+
+.skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--nl-border, var(--nc-border)) 80%, transparent) 0%,
+    color-mix(in srgb, var(--nl-surface, var(--nc-surface)) 90%, transparent) 50%,
+    color-mix(in srgb, var(--nl-border, var(--nc-border)) 80%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: lazy-shimmer 1.15s ease-in-out infinite;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-position: center;
+  opacity: 0;
+}
+
+.fade {
+  transition: opacity 0.35s ease;
+}
+
+.loaded {
+  opacity: 1;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--nl-surface, var(--nc-surface));
+}
+
+.fallbackMark {
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1.75px solid var(--nl-muted, var(--nc-muted));
+  opacity: 0.35;
+}
+
+@keyframes lazy-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

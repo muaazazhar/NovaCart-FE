@@ -1,0 +1,71 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.125rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-surface);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.itemUnread {
+  border-color: rgba(15, 118, 110, 0.35);
+  background: var(--nc-primary-soft);
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.itemTitle {
+  font-weight: 700;
+}
+
+.itemMessage {
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.itemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.itemDate {
+  font-size: 0.8125rem;
+  color: var(--nc-muted);
+}
+
+.typeBadge {
+  display: inline-flex;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--nc-bg);
+  color: var(--nc-primary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}

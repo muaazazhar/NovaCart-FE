@@ -1,0 +1,88 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-radius: 20px;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-surface);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--nc-shadow);
+  }
+}
+
+.logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  border: 1px solid var(--nc-border);
+  overflow: hidden;
+}
+
+.cardTitle {
+  font-family: var(--nc-display-font);
+  font-size: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.cardDescription {
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin-bottom: 0.75rem;
+}
+
+.cardMeta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--nc-primary);
+}
+
+.brandHero {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-radius: 24px;
+  margin-bottom: 2rem;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-surface);
+}
+
+@media (min-width: 640px) {
+  .brandHero {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+.brandLogoLarge {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  border: 1px solid var(--nc-border);
+  overflow: hidden;
+}
+
+.brandTitle {
+  font-family: var(--nc-display-font);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.brandDescription {
+  color: var(--nc-muted);
+  margin-top: 0.5rem;
+  max-width: 58ch;
+}

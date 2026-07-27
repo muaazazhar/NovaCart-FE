@@ -1,0 +1,192 @@
+/**
+ * Novalith Labs — design tokens CSS
+ * Import once at app root. Toggle theme with data-theme="light|dark" on <html>.
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --nl-primary: #2563eb;
+  --nl-primary-hover: #1d4ed8;
+  --nl-primary-active: #1e40af;
+  --nl-primary-soft: rgba(37, 99, 235, 0.1);
+
+  --nl-secondary: #7c3aed;
+  --nl-secondary-hover: #6d28d9;
+  --nl-secondary-soft: rgba(124, 58, 237, 0.1);
+
+  --nl-accent: #06b6d4;
+  --nl-accent-hover: #0891b2;
+  --nl-accent-soft: rgba(6, 182, 212, 0.12);
+
+  --nl-success: #10b981;
+  --nl-success-soft: rgba(16, 185, 129, 0.12);
+  --nl-warning: #f59e0b;
+  --nl-warning-soft: rgba(245, 158, 11, 0.12);
+  --nl-danger: #ef4444;
+  --nl-danger-soft: rgba(239, 68, 68, 0.12);
+
+  --nl-bg: #f8fafc;
+  --nl-surface: #ffffff;
+  --nl-surface-elevated: rgba(255, 255, 255, 0.78);
+  --nl-border: #e2e8f0;
+  --nl-border-subtle: #f1f5f9;
+
+  --nl-ink: #0f172a;
+  --nl-muted: #64748b;
+  --nl-inverse: #ffffff;
+
+  --nl-focus-ring: rgba(37, 99, 235, 0.45);
+  --nl-hero-glow: rgba(37, 99, 235, 0.14);
+  --nl-glass-border: rgba(255, 255, 255, 0.55);
+
+  --nl-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --nl-shadow-md: 0 2px 8px rgba(15, 23, 42, 0.06), 0 12px 28px rgba(15, 23, 42, 0.06);
+  --nl-shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08), 0 24px 48px rgba(15, 23, 42, 0.08);
+
+  --nl-heading-font: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --nl-body-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --nl-mono-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --nl-radius-xs: 4px;
+  --nl-radius-sm: 8px;
+  --nl-radius-md: 12px;
+  --nl-radius-lg: 16px;
+  --nl-radius-xl: 20px;
+
+  --nl-space-1: 0.25rem;
+  --nl-space-2: 0.5rem;
+  --nl-space-3: 0.75rem;
+  --nl-space-4: 1rem;
+  --nl-space-6: 1.5rem;
+  --nl-space-8: 2rem;
+
+  --nl-duration-fast: 150ms;
+  --nl-duration-normal: 220ms;
+  --nl-duration-slow: 320ms;
+  --nl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --nl-primary: #60a5fa;
+  --nl-primary-hover: #93c5fd;
+  --nl-primary-active: #3b82f6;
+  --nl-primary-soft: rgba(96, 165, 250, 0.14);
+
+  --nl-secondary: #a78bfa;
+  --nl-secondary-hover: #c4b5fd;
+  --nl-secondary-soft: rgba(167, 139, 250, 0.14);
+
+  --nl-accent: #22d3ee;
+  --nl-accent-hover: #67e8f9;
+  --nl-accent-soft: rgba(34, 211, 238, 0.14);
+
+  --nl-success: #34d399;
+  --nl-success-soft: rgba(52, 211, 153, 0.14);
+  --nl-warning: #fbbf24;
+  --nl-warning-soft: rgba(251, 191, 36, 0.14);
+  --nl-danger: #f87171;
+  --nl-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --nl-bg: #0f172a;
+  --nl-surface: #1e293b;
+  --nl-surface-elevated: rgba(30, 41, 59, 0.82);
+  --nl-border: #334155;
+  --nl-border-subtle: #1e293b;
+
+  --nl-ink: #f8fafc;
+  --nl-muted: #94a3b8;
+  --nl-inverse: #0f172a;
+
+  --nl-focus-ring: rgba(96, 165, 250, 0.45);
+  --nl-hero-glow: rgba(96, 165, 250, 0.14);
+  --nl-glass-border: rgba(255, 255, 255, 0.08);
+
+  --nl-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.28);
+  --nl-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.35);
+  --nl-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4), 0 28px 56px rgba(0, 0, 0, 0.4);
+}
+
+/* Typography utilities */
+.nl-heading {
+  font-family: var(--nl-heading-font);
+  color: var(--nl-ink);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.nl-body {
+  font-family: var(--nl-body-font);
+  color: var(--nl-ink);
+}
+
+.nl-mono,
+.nl-number {
+  font-family: var(--nl-mono-font);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Premium card surface */
+.nl-card {
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-border);
+  border-radius: var(--nl-radius-lg);
+  box-shadow: var(--nl-shadow-sm);
+  transition: box-shadow var(--nl-duration-normal) var(--nl-ease),
+    border-color var(--nl-duration-fast) var(--nl-ease),
+    transform var(--nl-duration-normal) var(--nl-ease);
+}
+
+.nl-card:hover {
+  box-shadow: var(--nl-shadow-md);
+}
+
+/* Glass — headers / floating chrome only */
+.nl-glass {
+  background: var(--nl-surface-elevated);
+  border: 1px solid var(--nl-glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Skeleton shimmer */
+.nl-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--nl-border) 0%,
+    var(--nl-border-subtle) 50%,
+    var(--nl-border) 100%
+  );
+  background-size: 200% 100%;
+  animation: nl-shimmer 1.2s ease-in-out infinite;
+  border-radius: var(--nl-radius-sm);
+}
+
+@keyframes nl-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes nl-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.nl-loading-mark {
+  animation: nl-pulse 1.4s ease-in-out infinite;
+  color: var(--nl-primary);
+}

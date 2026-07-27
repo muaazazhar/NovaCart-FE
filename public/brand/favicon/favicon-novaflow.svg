@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <title>NovaFlow Favicon</title>
+  <rect width="32" height="32" rx="8" fill="#2563EB"/>
+  <g transform="translate(0,0)" stroke="#FFFFFF">
+    <path d="M16 3.25 L26.75 9.4 V22.6 L16 28.75 L5.25 22.6 V9.4 Z" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M12.5 12.5 H19.5 M16 12.5 V19.5" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="12.5" cy="12.5" r="2.15" stroke="#FFFFFF" stroke-width="1.75"/>
+  <circle cx="19.5" cy="12.5" r="2.15" stroke="#FFFFFF" stroke-width="1.75"/>
+  <circle cx="16" cy="19.5" r="2.15" stroke="#FFFFFF" stroke-width="1.75"/>
+  </g>
+</svg>

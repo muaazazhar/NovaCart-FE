@@ -1,0 +1,82 @@
+.footer {
+  margin-top: auto;
+  background: var(--nc-surface);
+  border-top: 1px solid var(--nc-border);
+}
+
+.inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 2rem;
+  display: grid;
+  gap: 2rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--nc-ink);
+  text-decoration: none;
+}
+
+.blurb {
+  color: var(--nc-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  max-width: 28rem;
+  margin: 0;
+}
+
+.sectionTitle {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nc-muted);
+  margin: 0 0 1rem;
+}
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.link {
+  color: var(--nc-muted);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+
+.supportEmail {
+  color: var(--nc-primary);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.bottom {
+  border-top: 1px solid var(--nc-border);
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--nc-muted);
+  font-size: 0.875rem;
+}

@@ -1,0 +1,87 @@
+.layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.profileCard {
+  padding: 1.5rem;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.profileName {
+  font-family: var(--nc-display-font);
+  font-size: 1.5rem;
+}
+
+.formSection {
+  padding: 1.5rem;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fieldGrid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .fieldGridTwo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 0.8125rem;
+}
+
+.addressList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.addressCard {
+  padding: 1rem 1.125rem;
+  border-radius: 14px;
+  border: 1px solid var(--nc-border);
+  background: var(--nc-bg);
+}
+
+.addressLabel {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--nc-primary);
+  margin-bottom: 0.375rem;
+}
+
+.addressText {
+  color: var(--nc-muted);
+  line-height: 1.6;
+  font-size: 0.9375rem;
+}
