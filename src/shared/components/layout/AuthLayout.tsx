@@ -1,5 +1,7 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
+import { HomeOutlined } from '@ant-design/icons';
 import { BrandLogo, PRODUCTS } from '@/brand';
+import { ROUTES } from '@/shared/constants';
 import styles from './AuthLayout.module.scss';
 
 export function AuthLayout() {
@@ -25,6 +27,14 @@ export function AuthLayout() {
 
       <section className={styles.formPanel}>
         <div className={styles.formWrap}>
+          <Link
+            to={ROUTES.home}
+            className={styles.homeLink}
+            aria-label="Back to home"
+          >
+            <HomeOutlined aria-hidden />
+            <span>Home</span>
+          </Link>
           <div className={styles.formCard}>
             <Outlet />
           </div>

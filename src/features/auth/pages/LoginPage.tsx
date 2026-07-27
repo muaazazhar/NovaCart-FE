@@ -8,6 +8,7 @@ import { useLoginMutation } from '@/features/auth/api/authApi';
 import { setCredentials } from '@/features/auth/slice/authSlice';
 import { loginSchema, type LoginFormValues } from '@/features/auth/schemas/authSchemas';
 import { ROUTES } from '@/shared/constants';
+import { env } from '@/shared/config/env';
 import { DEMO_CREDENTIALS } from '@/mocks/data';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
 import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
@@ -132,17 +133,19 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <div>
-          <Typography.Text type="secondary">Quick fill demo accounts</Typography.Text>
-          <div className={styles.demoRow}>
-            <Button size="small" onClick={() => fillDemo('customer')}>
-              Customer demo
-            </Button>
-            <Button size="small" onClick={() => fillDemo('admin')}>
-              Admin demo
-            </Button>
+        {env.useMock ? (
+          <div>
+            <Typography.Text type="secondary">Quick fill demo accounts</Typography.Text>
+            <div className={styles.demoRow}>
+              <Button size="small" onClick={() => fillDemo('customer')}>
+                Customer demo
+              </Button>
+              <Button size="small" onClick={() => fillDemo('admin')}>
+                Admin demo
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <p className={styles.footerText}>
           New to NovaCart?{' '}

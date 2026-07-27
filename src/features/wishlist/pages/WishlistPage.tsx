@@ -1,28 +1,24 @@
 import { HeartOutlined } from '@ant-design/icons';
-import { useMemo } from 'react';
-import { useAppSelector } from '@/app/store';
-import { useGetProductsQuery } from '@/features/product/api/productApi';
+import { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '@/app/store';
+import { removeFromWishlist } from '@/features/wishlist/slice/wishlistSlice';
+import { useProductsByIds } from '@/shared/hooks/useProductsByIds';
 import { ProductGrid } from '@/shared/components/ui/ProductGrid';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { ErrorState } from '@/shared/components/ui/ErrorState';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
 import { ROUTES } from '@/shared/constants';
 
 export default function WishlistPage() {
+  const dispatch = useAppDispatch();
   const wishlistIds = useAppSelector((state) => state.wishlist.productIds);
+  const { products, missingIds, isLoading } = useProductsByIds(wishlistIds);
 
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-  } = useGetProductsQuery({ pageSize: 500 });
-
-  const products = useMemo(
-    () => (data?.data ?? []).filter((product) => wishlistIds.includes(product.id)),
-    [data?.data, wishlistIds],
-  );
+  useEffect(() => {
+    missingIds.forEach((productId) => {
+      dispatch(removeFromWishlist(productId));
+    });
+  }, [dispatch, missingIds]);
 
   return (
     <>
@@ -41,9 +37,7 @@ export default function WishlistPage() {
           }
         />
 
-        {isError ? (
-          <ErrorState onRetry={refetch} />
-        ) : !isLoading && products.length === 0 ? (
+        {!isLoading && products.length === 0 ? (
           <EmptyState
             icon={<HeartOutlined />}
             title="Your wishlist is empty"

@@ -1,25 +1,30 @@
-import { useMemo } from 'react';
-import { useAppSelector } from '@/app/store';
-import { useGetProductsQuery } from '@/features/product/api/productApi';
+import { useEffect, useMemo } from 'react';
+import { useAppDispatch, useAppSelector } from '@/app/store';
+import { removeFromCart } from '@/features/cart/slice/cartSlice';
+import { useProductsByIds } from '@/shared/hooks/useProductsByIds';
 import type { CartLine } from '@/shared/types';
 
-const CART_PRODUCT_PAGE_SIZE = 500;
-
 export const useCartLines = () => {
+  const dispatch = useAppDispatch();
   const cartItems = useAppSelector((state) => state.cart.items);
+  const productIds = useMemo(
+    () => cartItems.map((item) => item.productId),
+    [cartItems],
+  );
 
-  const { data, isLoading, isFetching } = useGetProductsQuery({
-    page: 1,
-    pageSize: CART_PRODUCT_PAGE_SIZE,
-  });
+  const { productsById, missingIds, isLoading } = useProductsByIds(productIds);
+
+  useEffect(() => {
+    missingIds.forEach((productId) => {
+      dispatch(removeFromCart({ productId }));
+    });
+  }, [dispatch, missingIds]);
 
   const lines = useMemo<CartLine[]>(() => {
-    if (!data?.data.length || !cartItems.length) return [];
-
-    const productMap = new Map(data.data.map((product) => [product.id, product]));
+    if (!cartItems.length) return [];
 
     return cartItems.reduce<CartLine[]>((accumulator, item) => {
-      const product = productMap.get(item.productId);
+      const product = productsById[item.productId];
       if (!product) return accumulator;
 
       const variant = item.variantId
@@ -27,18 +32,17 @@ export const useCartLines = () => {
         : undefined;
 
       const unitPrice = variant?.price ?? product.price;
-      const lineTotal = unitPrice * item.quantity;
 
       accumulator.push({
         ...item,
         product,
         variant,
-        lineTotal,
+        lineTotal: unitPrice * item.quantity,
       });
 
       return accumulator;
     }, []);
-  }, [cartItems, data?.data]);
+  }, [cartItems, productsById]);
 
   const subtotal = useMemo(
     () => lines.reduce((total, line) => total + line.lineTotal, 0),
@@ -54,6 +58,6 @@ export const useCartLines = () => {
     lines,
     subtotal,
     itemCount,
-    isLoading: isLoading || isFetching,
+    isLoading: isLoading && cartItems.length > 0 && lines.length === 0,
   };
 };

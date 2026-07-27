@@ -28,8 +28,9 @@ const toQuery = (filters: ProductFilters = {}) => {
   if (filters.maxPrice !== undefined) params.set('maxPrice', String(filters.maxPrice));
   if (filters.page !== undefined) params.set('page', String(filters.page));
   if (filters.pageSize !== undefined) {
-    params.set('limit', String(filters.pageSize));
-    params.set('pageSize', String(filters.pageSize));
+    const limit = Math.min(Math.max(1, Number(filters.pageSize) || 12), 100);
+    params.set('limit', String(limit));
+    params.set('pageSize', String(limit));
   }
   if (filters.isFeatured !== undefined) {
     params.set('isFeatured', String(filters.isFeatured));

@@ -39,7 +39,9 @@ npm run dev
 
 App runs at `http://localhost:5173`.
 
-### Demo accounts
+### Demo accounts (mock mode only)
+
+These credentials work only when `VITE_USE_MOCK` is not `false`. They are not seeded on the production API; use **Create an account** against the live backend.
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -47,7 +49,7 @@ App runs at `http://localhost:5173`.
 | Admin | `admin@novacart.app` | `NovaCart123!` |
 | Manager | `sam@novacart.app` | `NovaCart123!` |
 
-Mock mode is on by default (`VITE_USE_MOCK=true`), so the UI works without a backend.
+Mock mode is on by default locally (`VITE_USE_MOCK` unset or `true`). Production uses the real API (`VITE_USE_MOCK=false`).
 
 ## Environment
 
