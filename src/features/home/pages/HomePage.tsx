@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button, Skeleton } from 'antd';
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { motion } from 'framer-motion';
-import { useGetProductsQuery } from '@/features/product/api/productApi';
+import { useGetFeaturedProductsQuery } from '@/features/product/api/productApi';
 import {
   useGetCategoriesQuery,
   useGetCollectionsQuery,
@@ -22,11 +22,11 @@ const fadeUp = {
 
 export default function HomePage() {
   const {
-    data: featuredData,
+    data: featuredProducts = [],
     isLoading: featuredLoading,
     isError: featuredError,
     refetch: refetchFeatured,
-  } = useGetProductsQuery({ sort: 'featured', pageSize: 8 });
+  } = useGetFeaturedProductsQuery(8);
 
   const {
     data: categories,
@@ -42,7 +42,8 @@ export default function HomePage() {
     refetch: refetchCollections,
   } = useGetCollectionsQuery();
 
-  const featuredCollection = collections?.[0];
+  const featuredCollection = Array.isArray(collections) ? collections[0] : undefined;
+  const topCategories = Array.isArray(categories) ? categories.slice(0, 4) : [];
 
   return (
     <>
@@ -109,7 +110,7 @@ export default function HomePage() {
           <ErrorState onRetry={refetchFeatured} />
         ) : (
           <ProductGrid
-            products={featuredData?.data ?? []}
+            products={featuredProducts}
             isLoading={featuredLoading}
             skeletonCount={4}
           />
@@ -144,7 +145,7 @@ export default function HomePage() {
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.5 }}
           >
-            {categories?.slice(0, 4).map((category) => (
+            {topCategories.map((category) => (
               <Link
                 key={category.id}
                 to={ROUTES.categoryDetail(category.slug)}

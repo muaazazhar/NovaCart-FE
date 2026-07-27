@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Input, Radio, Select, Skeleton } from 'antd';
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { LockOutlined, TagOutlined } from '@ant-design/icons';
 import { useAppDispatch, useAppSelector } from '@/app/store';
 import { clearCart } from '@/features/cart/slice/cartSlice';
@@ -23,19 +22,12 @@ import { notify } from '@/shared/components/feedback/notify';
 import { ROUTES } from '@/shared/constants';
 import type { Coupon } from '@/shared/types';
 import { formatCurrency } from '@/shared/utils/format';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './checkoutPage.module.scss';
 
 const SHIPPING_THRESHOLD = 100;
 const SHIPPING_FLAT = 12;
 const TAX_RATE = 0.08;
-
-function getErrorMessage(error: unknown): string {
-  const err = error as FetchBaseQueryError;
-  if (err.data && typeof err.data === 'object' && 'message' in err.data) {
-    return String((err.data as { message: string }).message);
-  }
-  return 'Something went wrong. Please try again.';
-}
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -112,7 +104,7 @@ export default function CheckoutPage() {
     } catch (error) {
       setAppliedCoupon(null);
       setDiscount(0);
-      notify.error(getErrorMessage(error));
+      notify.error(getApiErrorMessage(error));
     }
   };
 
@@ -153,7 +145,7 @@ export default function CheckoutPage() {
       notify.success('Order placed successfully');
       navigate(ROUTES.orderDetail(order.id));
     } catch (error) {
-      notify.error(getErrorMessage(error));
+      notify.error(getApiErrorMessage(error));
     }
   });
 

@@ -15,12 +15,12 @@
   background:
     linear-gradient(
       105deg,
-      rgba(15, 23, 42, 0.88) 0%,
-      rgba(37, 99, 235, 0.45) 52%,
-      rgba(15, 23, 42, 0.35) 100%
+      rgba(15, 23, 42, 0.92) 0%,
+      rgba(37, 99, 235, 0.5) 52%,
+      rgba(15, 23, 42, 0.4) 100%
     ),
-    url('https://images.unsplash.com/photo-1441984904996-e0b14ba4ad2e?auto=format&fit=crop&w=2400&q=80')
-      center / cover no-repeat;
+    radial-gradient(ellipse 80% 60% at 72% 38%, rgba(59, 130, 246, 0.35) 0%, transparent 62%),
+    linear-gradient(155deg, #0f172a 0%, #1e293b 42%, #0f172a 100%);
 }
 
 .heroInner {

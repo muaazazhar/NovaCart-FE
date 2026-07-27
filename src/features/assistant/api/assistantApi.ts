@@ -1,4 +1,5 @@
 import { baseApi } from '@/app/api/baseApi';
+import { unwrapItem } from '@/shared/api/normalize';
 import type {
   AssistantChatRequest,
   AssistantChatResponse,
@@ -12,14 +13,16 @@ export const assistantApi = baseApi.injectEndpoints({
       AssistantChatRequest
     >({
       query: (body) => ({
-        url: '/assistant/chat',
+        url: '/ai/chat',
         method: 'POST',
         body,
       }),
+      transformResponse: (response: unknown) =>
+        unwrapItem<AssistantChatResponse>(response),
       invalidatesTags: ['Assistant'],
     }),
     getAssistantConversations: builder.query<ConversationSummary[], void>({
-      query: () => '/assistant/conversations',
+      queryFn: () => ({ data: [] }),
       providesTags: ['Assistant'],
     }),
   }),

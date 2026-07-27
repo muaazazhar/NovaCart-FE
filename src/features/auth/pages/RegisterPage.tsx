@@ -3,7 +3,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
 import { Button, Input, Typography, message } from 'antd';
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { useAppDispatch } from '@/app/store';
 import { useRegisterMutation } from '@/features/auth/api/authApi';
 import { setCredentials } from '@/features/auth/slice/authSlice';
@@ -13,15 +12,8 @@ import {
 } from '@/features/auth/schemas/authSchemas';
 import { ROUTES } from '@/shared/constants';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './authPages.module.scss';
-
-function getErrorMessage(error: unknown): string {
-  const err = error as FetchBaseQueryError;
-  if (err.data && typeof err.data === 'object' && 'message' in err.data) {
-    return String((err.data as { message: string }).message);
-  }
-  return 'Unable to create your account. Please try again.';
-}
 
 export default function RegisterPage() {
   const dispatch = useAppDispatch();
@@ -54,7 +46,9 @@ export default function RegisterPage() {
       dispatch(setCredentials(response));
       navigate(ROUTES.home, { replace: true });
     } catch (error) {
-      message.error(getErrorMessage(error));
+      message.error(
+        getApiErrorMessage(error, 'Unable to create your account. Please try again.'),
+      );
     }
   });
 

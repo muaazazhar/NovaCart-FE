@@ -45,14 +45,14 @@ async function* streamRemoteReply(
   request: AssistantChatRequest,
 ): AsyncGenerator<StreamEvent> {
   const token = localStorage.getItem(STORAGE_KEYS.accessToken);
-  const response = await fetch(`${env.apiBaseUrl}/assistant/chat/stream`, {
+  const response = await fetch(`${env.apiBaseUrl}/ai/chat`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'text/event-stream',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify(request),
+    body: JSON.stringify({ ...request, stream: true }),
   });
 
   if (!response.ok) {

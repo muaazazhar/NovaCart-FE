@@ -15,6 +15,7 @@ export default function CollectionDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = searchParams.get('page') ? Number(searchParams.get('page')) : 1;
+  const pageSize = DEFAULT_PRODUCT_FILTERS.pageSize ?? 12;
 
   const {
     data: collection,
@@ -22,6 +23,8 @@ export default function CollectionDetailPage() {
     isError: collectionError,
     refetch: refetchCollection,
   } = useGetCollectionQuery(slug, { skip: !slug });
+
+  const productIds = collection?.productIds ?? [];
 
   const {
     data: productsData,
@@ -31,11 +34,20 @@ export default function CollectionDetailPage() {
   } = useGetProductsQuery(
     {
       collection: slug,
-      page,
-      pageSize: DEFAULT_PRODUCT_FILTERS.pageSize,
+      page: 1,
+      pageSize: 100,
     },
-    { skip: !slug },
+    { skip: !slug || !collection },
   );
+
+  const matchedProducts =
+    productsData?.data.filter((product) =>
+      productIds.length ? productIds.includes(product.id) : true,
+    ) ?? [];
+
+  const total = matchedProducts.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const pageProducts = matchedProducts.slice((page - 1) * pageSize, page * pageSize);
 
   if (collectionError || productsError) {
     return (
@@ -87,7 +99,7 @@ export default function CollectionDetailPage() {
         </div>
 
         <ProductGrid
-          products={productsData?.data ?? []}
+          products={pageProducts}
           isLoading={productsLoading}
           emptyFallback={
             <EmptyState
@@ -100,12 +112,12 @@ export default function CollectionDetailPage() {
           }
         />
 
-        {productsData && productsData.totalPages > 1 ? (
+        {totalPages > 1 ? (
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2.5rem' }}>
             <Pagination
-              current={productsData.page}
-              total={productsData.total}
-              pageSize={productsData.pageSize}
+              current={page}
+              total={total}
+              pageSize={pageSize}
               showSizeChanger={false}
               onChange={(nextPage) =>
                 setSearchParams({ page: String(nextPage) }, { replace: true })

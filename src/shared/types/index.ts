@@ -178,6 +178,7 @@ export interface ProductFilters {
   page?: number;
   pageSize?: number;
   inStock?: boolean;
+  isFeatured?: boolean;
   tags?: string[];
 }
 
@@ -188,6 +189,7 @@ export interface AuthTokens {
 
 export interface AuthResponse extends AuthTokens {
   user: User;
+  expiresIn?: number;
 }
 
 export interface AnalyticsSummary {

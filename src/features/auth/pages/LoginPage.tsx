@@ -3,7 +3,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
 import { Button, Input, Typography, message } from 'antd';
-import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 import { useAppDispatch } from '@/app/store';
 import { useLoginMutation } from '@/features/auth/api/authApi';
 import { setCredentials } from '@/features/auth/slice/authSlice';
@@ -11,18 +10,11 @@ import { loginSchema, type LoginFormValues } from '@/features/auth/schemas/authS
 import { ROUTES } from '@/shared/constants';
 import { DEMO_CREDENTIALS } from '@/mocks/data';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './authPages.module.scss';
 
 interface AuthRedirectState {
   from?: string;
-}
-
-function getErrorMessage(error: unknown): string {
-  const err = error as FetchBaseQueryError;
-  if (err.data && typeof err.data === 'object' && 'message' in err.data) {
-    return String((err.data as { message: string }).message);
-  }
-  return 'Unable to sign in. Check your credentials and try again.';
 }
 
 export default function LoginPage() {
@@ -59,7 +51,9 @@ export default function LoginPage() {
       dispatch(setCredentials(response));
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      message.error(getErrorMessage(error));
+      message.error(
+        getApiErrorMessage(error, 'Unable to sign in. Check your credentials and try again.'),
+      );
     }
   });
 

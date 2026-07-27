@@ -105,6 +105,10 @@ const filterProducts = (filters: ProductFilters): Product[] => {
     result = result.filter((p) => p.stock > 0);
   }
 
+  if (filters.isFeatured) {
+    result = result.filter((p) => p.featured);
+  }
+
   if (filters.tags?.length) {
     result = result.filter((p) =>
       filters.tags!.every((tag) => p.tags.includes(tag)),
@@ -190,7 +194,7 @@ export async function handleMockRequest({
 
   if (path === 'products' && upper === 'GET') {
     const filters: ProductFilters = {
-      q: params.q,
+      q: params.q || params.search,
       category: params.category,
       brand: params.brand,
       collection: params.collection,
@@ -198,10 +202,20 @@ export async function handleMockRequest({
       maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
       sort: params.sort as ProductFilters['sort'],
       page: params.page ? Number(params.page) : 1,
-      pageSize: params.pageSize ? Number(params.pageSize) : 12,
+      pageSize: params.limit
+        ? Number(params.limit)
+        : params.pageSize
+          ? Number(params.pageSize)
+          : 12,
       inStock: params.inStock === 'true',
+      isFeatured: params.isFeatured === 'true' ? true : undefined,
     };
     return paginate(filterProducts(filters), filters.page, filters.pageSize);
+  }
+
+  if (path === 'products/featured' && upper === 'GET') {
+    const limit = params.limit ? Number(params.limit) : 8;
+    return mockProducts.filter((p) => p.featured).slice(0, limit);
   }
 
   if (path.startsWith('products/') && upper === 'GET') {
@@ -308,7 +322,7 @@ export async function handleMockRequest({
     return paginate(
       items,
       Number(params.page) || 1,
-      Number(params.pageSize) || 20,
+      Number(params.limit || params.pageSize) || 20,
     );
   }
 
@@ -336,12 +350,16 @@ export async function handleMockRequest({
   }
 
   if (path.startsWith('orders/') && upper === 'PATCH') {
-    const id = path.replace('orders/', '');
+    const id = path.replace('orders/', '').replace(/\/status$/, '');
     const index = mockOrders.findIndex((o) => o.id === id);
     if (index < 0) throw { status: 404, data: { message: 'Order not found' } };
+    const payload = body as Partial<Order> & { status?: string };
     mockOrders[index] = {
       ...mockOrders[index],
-      ...(body as Partial<Order>),
+      ...payload,
+      status: payload.status
+        ? (String(payload.status).toLowerCase() as Order['status'])
+        : mockOrders[index].status,
       updatedAt: new Date().toISOString(),
     };
     return mockOrders[index];
@@ -350,14 +368,15 @@ export async function handleMockRequest({
   if (path === 'coupons' && upper === 'GET') return mockCoupons;
 
   if (path === 'coupons/validate' && upper === 'POST') {
-    const { code, subtotal } = body as { code: string; subtotal: number };
+    const payload = body as { code: string; subtotal?: number; orderAmount?: number };
+    const orderAmount = payload.orderAmount ?? payload.subtotal ?? 0;
     const coupon = mockCoupons.find(
-      (c) => c.code.toLowerCase() === code.toLowerCase() && c.active,
+      (c) => c.code.toLowerCase() === payload.code.toLowerCase() && c.active,
     );
     if (!coupon) {
       throw { status: 404, data: { message: 'Coupon not found or inactive' } };
     }
-    if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
+    if (coupon.minOrderAmount && orderAmount < coupon.minOrderAmount) {
       throw {
         status: 400,
         data: {
@@ -367,16 +386,29 @@ export async function handleMockRequest({
     }
     const discount =
       coupon.type === 'percentage'
-        ? (subtotal * coupon.value) / 100
+        ? (orderAmount * coupon.value) / 100
         : coupon.value;
-    return { coupon, discount: Math.min(discount, subtotal) };
+    return { coupon, discount: Math.min(discount, orderAmount) };
   }
 
   if (path === 'coupons' && upper === 'POST') {
+    const payload = body as Record<string, unknown>;
     const coupon: Coupon = {
-      ...(body as Coupon),
       id: `coupon-${Date.now()}`,
+      code: String(payload.code ?? ''),
+      description: String(payload.description ?? ''),
+      type: String(payload.discountType ?? payload.type ?? 'percentage')
+        .toLowerCase()
+        .includes('fixed')
+        ? 'fixed'
+        : 'percentage',
+      value: Number(payload.value ?? 0),
+      minOrderAmount: payload.minOrderAmount as number | undefined,
+      maxUses: payload.maxUses as number | undefined,
       usedCount: 0,
+      startsAt: String(payload.startsAt ?? new Date().toISOString()),
+      endsAt: String(payload.expiresAt ?? payload.endsAt ?? new Date().toISOString()),
+      active: Boolean(payload.isActive ?? payload.active ?? true),
     };
     mockCoupons.unshift(coupon);
     return coupon;
@@ -386,7 +418,30 @@ export async function handleMockRequest({
     const id = path.replace('coupons/', '');
     const index = mockCoupons.findIndex((c) => c.id === id);
     if (index < 0) throw { status: 404, data: { message: 'Coupon not found' } };
-    mockCoupons[index] = { ...mockCoupons[index], ...(body as Partial<Coupon>) };
+    const payload = body as Record<string, unknown>;
+    const next: Partial<Coupon> = {};
+    if (payload.code !== undefined) next.code = String(payload.code);
+    if (payload.description !== undefined) next.description = String(payload.description);
+    if (payload.discountType !== undefined || payload.type !== undefined) {
+      next.type = String(payload.discountType ?? payload.type)
+        .toLowerCase()
+        .includes('fixed')
+        ? 'fixed'
+        : 'percentage';
+    }
+    if (payload.value !== undefined) next.value = Number(payload.value);
+    if (payload.minOrderAmount !== undefined) {
+      next.minOrderAmount = Number(payload.minOrderAmount);
+    }
+    if (payload.maxUses !== undefined) next.maxUses = Number(payload.maxUses);
+    if (payload.startsAt !== undefined) next.startsAt = String(payload.startsAt);
+    if (payload.expiresAt !== undefined || payload.endsAt !== undefined) {
+      next.endsAt = String(payload.expiresAt ?? payload.endsAt);
+    }
+    if (payload.isActive !== undefined || payload.active !== undefined) {
+      next.active = Boolean(payload.isActive ?? payload.active);
+    }
+    mockCoupons[index] = { ...mockCoupons[index], ...next };
     return mockCoupons[index];
   }
 
@@ -401,7 +456,7 @@ export async function handleMockRequest({
     return paginate(
       mockUsers,
       Number(params.page) || 1,
-      Number(params.pageSize) || 20,
+      Number(params.limit || params.pageSize) || 20,
     );
   }
 
@@ -425,7 +480,7 @@ export async function handleMockRequest({
   if (
     path.startsWith('notifications/') &&
     path.endsWith('/read') &&
-    upper === 'POST'
+    (upper === 'POST' || upper === 'PATCH')
   ) {
     const id = path.replace('notifications/', '').replace('/read', '');
     const notification = mockNotifications.find((n) => n.id === id);
@@ -436,14 +491,39 @@ export async function handleMockRequest({
     return notification;
   }
 
+  if (path === 'dashboard/overview' && upper === 'GET') {
+    return {
+      kpis: {
+        ...mockDashboardStats,
+        totalUsers: mockDashboardStats.totalCustomers,
+        lowStockCount: mockDashboardStats.lowStockProducts,
+        revenueChange: mockAnalytics.revenueChange,
+        ordersChange: mockAnalytics.ordersChange,
+        customersChange: mockAnalytics.customersChange,
+        conversionRate: mockAnalytics.conversionRate,
+        conversionChange: mockAnalytics.conversionChange,
+        averageOrderValue: mockAnalytics.averageOrderValue,
+      },
+      topProducts: mockAnalytics.topProducts,
+      monthlySales: mockAnalytics.salesByDay,
+      salesByStatus: mockAnalytics.trafficSources.map((source) => ({
+        status: source.source,
+        count: source.sessions,
+      })),
+      recentOrders: mockOrders.slice(0, 5),
+      lowStockProducts: mockProducts.filter((p) => p.stock < 25).slice(0, 6),
+    };
+  }
+
   if (path === 'analytics/summary' && upper === 'GET') return mockAnalytics;
   if (path === 'dashboard/stats' && upper === 'GET') return mockDashboardStats;
 
-  if (path === 'assistant/chat' && upper === 'POST') {
+  if ((path === 'ai/chat' || path === 'assistant/chat') && upper === 'POST') {
     const payload = body as {
       message: string;
       conversationId?: string;
       cartProductIds?: string[];
+      stream?: boolean;
     };
     const reply = generateAssistantReply({
       products: mockProducts,

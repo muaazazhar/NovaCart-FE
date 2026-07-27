@@ -1,4 +1,5 @@
 import { baseApi } from '@/app/api/baseApi';
+import { unwrapAuthResponse, unwrapUser } from '@/shared/api/normalize';
 import type { AuthResponse, User } from '@/shared/types';
 
 export const authApi = baseApi.injectEndpoints({
@@ -8,6 +9,7 @@ export const authApi = baseApi.injectEndpoints({
       { email: string; password: string }
     >({
       query: (body) => ({ url: '/auth/login', method: 'POST', body }),
+      transformResponse: unwrapAuthResponse,
       invalidatesTags: ['Auth'],
     }),
     register: builder.mutation<
@@ -20,10 +22,12 @@ export const authApi = baseApi.injectEndpoints({
       }
     >({
       query: (body) => ({ url: '/auth/register', method: 'POST', body }),
+      transformResponse: unwrapAuthResponse,
       invalidatesTags: ['Auth'],
     }),
     getMe: builder.query<User, void>({
       query: () => '/auth/me',
+      transformResponse: unwrapUser,
       providesTags: ['Auth'],
     }),
   }),

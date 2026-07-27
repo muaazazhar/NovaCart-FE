@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: 'es2022',
-      sourcemap: true,
+      sourcemap: mode !== 'production',
       rollupOptions: {
         output: {
           manualChunks(id: string) {
