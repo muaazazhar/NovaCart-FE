@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { roleFromAccessToken } from '@/shared/api/normalize';
 import type { AuthResponse, User } from '@/shared/types';
 import { STORAGE_KEYS } from '@/shared/constants';
 
@@ -12,7 +13,17 @@ interface AuthState {
 const loadUser = (): User | null => {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.user);
-    return raw ? (JSON.parse(raw) as User) : null;
+    if (!raw) return null;
+    const user = JSON.parse(raw) as User;
+    const token = localStorage.getItem(STORAGE_KEYS.accessToken);
+    const jwtRole = roleFromAccessToken(token);
+    // Heal sessions persisted before SUPER_ADMIN → admin mapping existed.
+    if (jwtRole && jwtRole !== user.role) {
+      const healed = { ...user, role: jwtRole };
+      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(healed));
+      return healed;
+    }
+    return user;
   } catch {
     return null;
   }

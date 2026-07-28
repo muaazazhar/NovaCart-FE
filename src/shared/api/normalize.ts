@@ -153,17 +153,43 @@ const toOptionalNumber = (value: unknown): number | undefined => {
   return Number.isFinite(parsed) ? parsed : undefined;
 };
 
-const toRole = (role: ApiUser['role']): UserRole => {
+/** Maps backend RoleName / FE roles onto the storefront UserRole union. */
+const ROLE_ALIASES: Record<string, UserRole> = {
+  customer: 'customer',
+  admin: 'admin',
+  manager: 'manager',
+  super_admin: 'admin',
+  support: 'manager',
+};
+
+export const toUserRole = (role: ApiUser['role']): UserRole => {
   if (!role) return 'customer';
   if (typeof role === 'string') {
-    const normalized = role.toLowerCase();
-    if (normalized === 'admin' || normalized === 'manager') return normalized;
-    return 'customer';
+    const key = role.trim().toLowerCase().replace(/-/g, '_');
+    return ROLE_ALIASES[key] ?? 'customer';
   }
   if (isRecord(role) && typeof role.name === 'string') {
-    return toRole(role.name);
+    return toUserRole(role.name);
   }
   return 'customer';
+};
+
+/** Read `role` from a JWT access token (no verify; used only for UI hydration). */
+export const roleFromAccessToken = (
+  token: string | null | undefined,
+): UserRole | null => {
+  if (!token) return null;
+  try {
+    const payloadSegment = token.split('.')[1];
+    if (!payloadSegment) return null;
+    const base64 = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { role?: string };
+    if (typeof payload.role !== 'string') return null;
+    return toUserRole(payload.role);
+  } catch {
+    return null;
+  }
 };
 
 export const unwrapList = <T>(response: unknown): T[] => {
@@ -423,7 +449,7 @@ export const normalizeUser = (user: ApiUser): User => ({
   lastName: user.lastName,
   avatar: user.avatar,
   phone: user.phone,
-  role: toRole(user.role),
+  role: toUserRole(user.role),
   createdAt: user.createdAt,
 });
 
