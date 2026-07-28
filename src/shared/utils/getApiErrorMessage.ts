@@ -16,3 +16,21 @@ export function getApiErrorMessage(
   }
   return fallback;
 }
+
+export function getApiErrorCode(error: unknown): string | undefined {
+  const err = error as FetchBaseQueryError;
+  if (err.data && typeof err.data === 'object' && 'error' in err.data) {
+    const code = (err.data as { error?: unknown }).error;
+    return typeof code === 'string' ? code : undefined;
+  }
+  return undefined;
+}
+
+export function getApiErrorEmail(error: unknown): string | undefined {
+  const err = error as FetchBaseQueryError;
+  if (err.data && typeof err.data === 'object' && 'email' in err.data) {
+    const email = (err.data as { email?: unknown }).email;
+    return typeof email === 'string' ? email : undefined;
+  }
+  return undefined;
+}

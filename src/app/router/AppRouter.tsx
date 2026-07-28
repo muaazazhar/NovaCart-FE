@@ -44,6 +44,15 @@ const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'));
 const ForgotPasswordPage = lazy(
   () => import('@/features/auth/pages/ForgotPasswordPage'),
 );
+const ResetPasswordPage = lazy(
+  () => import('@/features/auth/pages/ResetPasswordPage'),
+);
+const VerifyEmailPendingPage = lazy(
+  () => import('@/features/auth/pages/VerifyEmailPendingPage'),
+);
+const VerifyEmailConfirmPage = lazy(
+  () => import('@/features/auth/pages/VerifyEmailConfirmPage'),
+);
 const AdminDashboardPage = lazy(
   () => import('@/features/admin/pages/AdminDashboardPage'),
 );
@@ -104,6 +113,9 @@ export function AppRouter() {
         { path: 'login', element: <LoginPage /> },
         { path: 'register', element: <RegisterPage /> },
         { path: 'forgot-password', element: <ForgotPasswordPage /> },
+        { path: 'reset-password', element: <ResetPasswordPage /> },
+        { path: 'verify-email', element: <VerifyEmailPendingPage /> },
+        { path: 'verify-email/confirm', element: <VerifyEmailConfirmPage /> },
       ],
     },
     {

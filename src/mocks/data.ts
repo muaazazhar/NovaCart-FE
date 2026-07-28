@@ -868,7 +868,10 @@ export const mockDashboardStats: DashboardStats = {
 };
 
 export const DEMO_CREDENTIALS = {
-  customer: { email: 'alex@novacart.app', password: 'NovaCart123!' },
-  admin: { email: 'admin@novacart.app', password: 'NovaCart123!' },
-  manager: { email: 'sam@novacart.app', password: 'NovaCart123!' },
+  customer: {
+    email: 'michael.miller7@example.com',
+    password: 'Customer@123',
+  },
+  admin: { email: 'admin@novacart.com', password: 'Admin@123456' },
+  manager: { email: 'admin@novacart.com', password: 'Admin@123456' },
 } as const;

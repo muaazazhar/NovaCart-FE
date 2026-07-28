@@ -11,7 +11,11 @@ import { ROUTES } from '@/shared/constants';
 import { env } from '@/shared/config/env';
 import { DEMO_CREDENTIALS } from '@/mocks/data';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
-import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
+import {
+  getApiErrorCode,
+  getApiErrorEmail,
+  getApiErrorMessage,
+} from '@/shared/utils/getApiErrorMessage';
 import styles from './authPages.module.scss';
 
 interface AuthRedirectState {
@@ -52,8 +56,18 @@ export default function LoginPage() {
       dispatch(setCredentials(response));
       navigate(redirectTo, { replace: true });
     } catch (error) {
+      if (getApiErrorCode(error) === 'EMAIL_NOT_VERIFIED') {
+        const email = getApiErrorEmail(error) || values.email;
+        navigate(`${ROUTES.verifyEmail}?email=${encodeURIComponent(email)}`, {
+          replace: true,
+        });
+        return;
+      }
       message.error(
-        getApiErrorMessage(error, 'Unable to sign in. Check your credentials and try again.'),
+        getApiErrorMessage(
+          error,
+          'Unable to sign in. Check your credentials and try again.',
+        ),
       );
     }
   });
@@ -120,14 +134,23 @@ export default function LoginPage() {
             )}
           </div>
 
-          <Typography.Paragraph className={styles.footerText} style={{ textAlign: 'left' }}>
+          <Typography.Paragraph
+            className={styles.footerText}
+            style={{ textAlign: 'left' }}
+          >
             <Link to={ROUTES.forgotPassword} className={styles.link}>
               Forgot password?
             </Link>
           </Typography.Paragraph>
 
           <div className={styles.actions}>
-            <Button type="primary" htmlType="submit" size="large" block loading={isLoading}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              block
+              loading={isLoading}
+            >
               Sign in
             </Button>
           </div>

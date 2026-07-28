@@ -3,17 +3,20 @@ import { Link } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
-import { Button, Input, Typography } from 'antd';
+import { Button, Input, Typography, message } from 'antd';
+import { useForgotPasswordMutation } from '@/features/auth/api/authApi';
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
 } from '@/features/auth/schemas/authSchemas';
 import { ROUTES } from '@/shared/constants';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './authPages.module.scss';
 
 export default function ForgotPasswordPage() {
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
 
   const {
     control,
@@ -25,7 +28,14 @@ export default function ForgotPasswordPage() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    setSubmittedEmail(values.email);
+    try {
+      await forgotPassword({ email: values.email }).unwrap();
+      setSubmittedEmail(values.email);
+    } catch (error) {
+      message.error(
+        getApiErrorMessage(error, 'Unable to send reset email right now.'),
+      );
+    }
   });
 
   return (
@@ -53,7 +63,7 @@ export default function ForgotPasswordPage() {
         {submittedEmail ? (
           <div className={styles.successBox}>
             If an account exists for <strong>{submittedEmail}</strong>, you&apos;ll receive
-            password reset instructions shortly. This demo flow does not send real email.
+            password reset instructions shortly. Check your inbox and spam folder.
           </div>
         ) : (
           <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -77,7 +87,13 @@ export default function ForgotPasswordPage() {
             </div>
 
             <div className={styles.actions}>
-              <Button type="primary" htmlType="submit" size="large" block>
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                block
+                loading={isLoading}
+              >
                 Send reset link
               </Button>
             </div>

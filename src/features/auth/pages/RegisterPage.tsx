@@ -3,9 +3,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion } from 'framer-motion';
 import { Button, Input, Typography, message } from 'antd';
-import { useAppDispatch } from '@/app/store';
 import { useRegisterMutation } from '@/features/auth/api/authApi';
-import { setCredentials } from '@/features/auth/slice/authSlice';
 import {
   registerSchema,
   type RegisterFormValues,
@@ -16,7 +14,6 @@ import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './authPages.module.scss';
 
 export default function RegisterPage() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [register, { isLoading }] = useRegisterMutation();
 
@@ -43,8 +40,14 @@ export default function RegisterPage() {
         firstName: values.firstName,
         lastName: values.lastName,
       }).unwrap();
-      dispatch(setCredentials(response));
-      navigate(ROUTES.home, { replace: true });
+      message.success(
+        response.message ||
+          'Account created. Check your inbox to verify your email.',
+      );
+      navigate(
+        `${ROUTES.verifyEmail}?email=${encodeURIComponent(response.email || values.email)}`,
+        { replace: true },
+      );
     } catch (error) {
       message.error(
         getApiErrorMessage(error, 'Unable to create your account. Please try again.'),
