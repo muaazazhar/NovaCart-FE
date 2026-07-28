@@ -96,11 +96,17 @@ export const orderApi = baseApi.injectEndpoints({
     }),
     createOrder: builder.mutation<
       Order,
-      Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'updatedAt'>
+      {
+        shippingAddressId: string;
+        billingAddressId: string;
+        paymentMethod: 'CARD' | 'PAYPAL' | 'COD' | 'BANK_TRANSFER' | 'WALLET';
+        couponCode?: string;
+        notes?: string;
+      }
     >({
       query: (body) => ({ url: '/orders', method: 'POST', body }),
       transformResponse: unwrapOrder,
-      invalidatesTags: ['Order', 'Dashboard', 'Analytics'],
+      invalidatesTags: ['Order', 'Dashboard', 'Analytics', 'Cart'],
     }),
     updateOrder: builder.mutation<Order, { id: string; data: Partial<Order> }>({
       query: ({ id, data }) => ({

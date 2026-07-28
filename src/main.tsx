@@ -9,6 +9,8 @@ import '@/styles/design-system.scss';
 import '@/features/auth/api/authApi';
 import '@/features/product/api/productApi';
 import '@/features/catalog/api/catalogApi';
+import '@/features/cart/api/cartApi';
+import '@/features/checkout/api/addressApi';
 import '@/features/assistant/api/assistantApi';
 
 createRoot(document.getElementById('root')!).render(

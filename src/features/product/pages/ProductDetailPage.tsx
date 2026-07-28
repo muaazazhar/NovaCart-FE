@@ -16,7 +16,7 @@ import {
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import { useAppDispatch, useAppSelector } from '@/app/store';
-import { addToCart } from '@/features/cart/slice/cartSlice';
+import { useCartActions } from '@/features/cart/hooks/useCartActions';
 import { toggleWishlist } from '@/features/wishlist/slice/wishlistSlice';
 import { useGetProductBySlugQuery, useGetProductsQuery } from '@/features/product/api/productApi';
 import { useGetCategoriesQuery } from '@/features/catalog/api/catalogApi';
@@ -29,11 +29,13 @@ import { notify } from '@/shared/components/feedback/notify';
 import { ROUTES } from '@/shared/constants';
 import type { ProductVariant } from '@/shared/types';
 import { formatNumber } from '@/shared/utils/format';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './productDetailPage.module.scss';
 
 export default function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const dispatch = useAppDispatch();
+  const { addItem } = useCartActions();
 
   const {
     data: product,
@@ -79,18 +81,19 @@ export default function ProductDetailPage() {
     return Object.keys(product.variants[0].attributes);
   }, [product?.variants]);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!product) return;
 
-    dispatch(
-      addToCart({
+    try {
+      await addItem({
         productId: product.id,
         variantId: activeVariant?.id,
         quantity,
-      }),
-    );
-
-    notify.success(`${product.name} added to cart`);
+      });
+      notify.success(`${product.name} added to cart`);
+    } catch (error) {
+      notify.error(getApiErrorMessage(error));
+    }
   };
 
   const handleWishlist = () => {

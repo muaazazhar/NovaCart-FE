@@ -6,7 +6,8 @@ import { formatPercent } from '@/shared/utils/format';
 export interface StatCardProps {
   label: string;
   value: string | number;
-  change: number;
+  /** Omit or pass undefined/null to hide the period delta (avoids fake "+0%"). */
+  change?: number | null;
   icon: ReactNode;
   className?: string;
 }
@@ -18,8 +19,9 @@ export const StatCard = ({
   icon,
   className = '',
 }: StatCardProps) => {
-  const isPositive = change >= 0;
-  const changeLabel = `${isPositive ? '+' : ''}${formatPercent(change)}`;
+  const showChange = change !== undefined && change !== null;
+  const isPositive = (change ?? 0) >= 0;
+  const changeLabel = `${isPositive ? '+' : ''}${formatPercent(change ?? 0)}`;
 
   return (
     <motion.div
@@ -35,13 +37,15 @@ export const StatCard = ({
         </span>
       </div>
       <p className="stat-card__value">{value}</p>
-      <p
-        className={`stat-card__change${isPositive ? ' stat-card__change--up' : ' stat-card__change--down'}`}
-      >
-        {isPositive ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-        <span>{changeLabel}</span>
-        <span className="stat-card__change-caption">vs last period</span>
-      </p>
+      {showChange ? (
+        <p
+          className={`stat-card__change${isPositive ? ' stat-card__change--up' : ' stat-card__change--down'}`}
+        >
+          {isPositive ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
+          <span>{changeLabel}</span>
+          <span className="stat-card__change-caption">vs last period</span>
+        </p>
+      ) : null}
     </motion.div>
   );
 };

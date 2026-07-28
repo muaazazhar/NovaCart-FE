@@ -16,30 +16,27 @@ export const useCartLines = () => {
   const { productsById, missingIds, isLoading } = useProductsByIds(productIds);
 
   useEffect(() => {
-    if (isLoading || !cartItems.length) return;
+    // Only drop legacy mock IDs — never prune on transient fetch failures
+    // (that previously emptied the cart while the badge still showed items).
+    if (isLoading || !cartItems.length || !missingIds.length) return;
 
-    const unresolved = cartItems.filter((item) => !productsById[item.productId]);
-    if (!unresolved.length) {
-      prunedKeyRef.current = '';
-      return;
-    }
+    const legacyMissing = missingIds.filter((id) =>
+      cartItems.some((item) => item.productId === id),
+    );
+    if (!legacyMissing.length) return;
 
-    const key = unresolved
-      .map((item) => `${item.productId}:${item.variantId ?? ''}`)
-      .sort()
-      .join('|');
-
+    const key = [...legacyMissing].sort().join('|');
     if (prunedKeyRef.current === key) return;
     prunedKeyRef.current = key;
 
-    const productIdsToDrop = [
-      ...new Set([...missingIds, ...unresolved.map((item) => item.productId)]),
-    ];
-
-    productIdsToDrop.forEach((productId) => {
-      dispatch(removeFromCart({ productId }));
+    // Keep server-backed lines; only strip IDs known to be old mock fixtures.
+    legacyMissing.forEach((productId) => {
+      const item = cartItems.find((entry) => entry.productId === productId);
+      if (item && !item.cartItemId) {
+        dispatch(removeFromCart({ productId }));
+      }
     });
-  }, [cartItems, dispatch, isLoading, missingIds, productsById]);
+  }, [cartItems, dispatch, isLoading, missingIds]);
 
   const lines = useMemo<CartLine[]>(() => {
     if (!cartItems.length) return [];

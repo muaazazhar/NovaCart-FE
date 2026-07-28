@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
 import { Button, InputNumber, Skeleton } from 'antd';
 import { DeleteOutlined, ShoppingOutlined } from '@ant-design/icons';
-import { useAppDispatch } from '@/app/store';
-import { removeFromCart, updateQuantity } from '@/features/cart/slice/cartSlice';
+import { useCartActions } from '@/features/cart/hooks/useCartActions';
 import { useCartLines } from '@/shared/hooks/useCartLines';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { LazyImage } from '@/shared/components/ui/LazyImage';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PriceTag } from '@/shared/components/ui/PriceTag';
 import { PageMeta } from '@/shared/components/seo/PageMeta';
+import { notify } from '@/shared/components/feedback/notify';
 import { ROUTES } from '@/shared/constants';
 import { formatCurrency } from '@/shared/utils/format';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './cartPage.module.scss';
 
 const SHIPPING_THRESHOLD = 100;
@@ -18,12 +19,32 @@ const SHIPPING_FLAT = 12;
 const TAX_RATE = 0.08;
 
 export default function CartPage() {
-  const dispatch = useAppDispatch();
+  const { setQuantity, removeItem } = useCartActions();
   const { lines, subtotal, itemCount, isLoading } = useCartLines();
 
   const shipping = subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : SHIPPING_FLAT;
   const tax = subtotal * TAX_RATE;
   const total = subtotal + shipping + tax;
+
+  const handleQuantity = async (
+    productId: string,
+    variantId: string | undefined,
+    quantity: number,
+  ) => {
+    try {
+      await setQuantity({ productId, variantId, quantity });
+    } catch (error) {
+      notify.error(getApiErrorMessage(error));
+    }
+  };
+
+  const handleRemove = async (productId: string, variantId?: string) => {
+    try {
+      await removeItem({ productId, variantId });
+    } catch (error) {
+      notify.error(getApiErrorMessage(error));
+    }
+  };
 
   if (!isLoading && lines.length === 0) {
     return (
@@ -91,12 +112,10 @@ export default function CartPage() {
                           max={line.variant?.stock ?? line.product.stock}
                           value={line.quantity}
                           onChange={(value) =>
-                            dispatch(
-                              updateQuantity({
-                                productId: line.productId,
-                                variantId: line.variantId,
-                                quantity: value ?? 1,
-                              }),
+                            void handleQuantity(
+                              line.productId,
+                              line.variantId,
+                              value ?? 1,
                             )
                           }
                           size="small"
@@ -106,12 +125,7 @@ export default function CartPage() {
                           danger
                           icon={<DeleteOutlined />}
                           onClick={() =>
-                            dispatch(
-                              removeFromCart({
-                                productId: line.productId,
-                                variantId: line.variantId,
-                              }),
-                            )
+                            void handleRemove(line.productId, line.variantId)
                           }
                         >
                           Remove

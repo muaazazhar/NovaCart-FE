@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  AppstoreOutlined,
   BarChartOutlined,
   DashboardOutlined,
   GiftOutlined,
@@ -8,6 +9,7 @@ import {
   MenuUnfoldOutlined,
   SettingOutlined,
   ShoppingOutlined,
+  TagsOutlined,
   TeamOutlined,
   UnorderedListOutlined,
 } from '@ant-design/icons';
@@ -29,6 +31,8 @@ type AdminMenuKey =
   | 'dashboard'
   | 'analytics'
   | 'products'
+  | 'categories'
+  | 'brands'
   | 'orders'
   | 'users'
   | 'coupons'
@@ -63,6 +67,20 @@ const MENU_ITEMS: Array<{
     roles: PERMISSIONS.manager,
   },
   {
+    key: 'categories',
+    label: 'Categories',
+    icon: <AppstoreOutlined />,
+    path: ROUTES.adminCategories,
+    roles: PERMISSIONS.manager,
+  },
+  {
+    key: 'brands',
+    label: 'Brands',
+    icon: <TagsOutlined />,
+    path: ROUTES.adminBrands,
+    roles: PERMISSIONS.manager,
+  },
+  {
     key: 'orders',
     label: 'Orders',
     icon: <UnorderedListOutlined />,
@@ -94,6 +112,8 @@ const MENU_ITEMS: Array<{
 
 function resolveSelectedKey(pathname: string): AdminMenuKey {
   if (pathname.startsWith(ROUTES.adminAnalytics)) return 'analytics';
+  if (pathname.startsWith(ROUTES.adminCategories)) return 'categories';
+  if (pathname.startsWith(ROUTES.adminBrands)) return 'brands';
   if (pathname.startsWith(ROUTES.adminProducts)) return 'products';
   if (pathname.startsWith(ROUTES.adminOrders)) return 'orders';
   if (pathname.startsWith(ROUTES.adminUsers)) return 'users';
@@ -148,12 +168,12 @@ export function AdminLayout() {
         trigger={isMobile ? null : undefined}
         width={240}
       >
-        <div style={{ padding: '1rem 1rem 0.75rem' }}>
+        <div className={styles.brand}>
           <Link to={ROUTES.admin} style={{ color: 'inherit', textDecoration: 'none' }}>
             <BrandLogo
               product="novacart"
               withWordmark={!collapsed}
-              size={26}
+              size={32}
               color="#F8FAFC"
             />
           </Link>

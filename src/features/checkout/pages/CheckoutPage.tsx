@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Input, Radio, Select, Skeleton } from 'antd';
 import { LockOutlined, TagOutlined } from '@ant-design/icons';
-import { useAppDispatch, useAppSelector } from '@/app/store';
-import { clearCart } from '@/features/cart/slice/cartSlice';
+import { useAppSelector } from '@/app/store';
+import { useCartActions } from '@/features/cart/hooks/useCartActions';
+import { useAddCartItemMutation } from '@/features/cart/api/cartApi';
+import { useCreateAddressMutation } from '@/features/checkout/api/addressApi';
 import {
   useCreateOrderMutation,
   useValidateCouponMutation,
@@ -29,16 +31,27 @@ const SHIPPING_THRESHOLD = 100;
 const SHIPPING_FLAT = 12;
 const TAX_RATE = 0.08;
 
+const toApiPaymentMethod = (
+  method: CheckoutFormValues['paymentMethod'],
+): 'CARD' | 'PAYPAL' | 'WALLET' => {
+  if (method === 'paypal') return 'PAYPAL';
+  if (method === 'apple_pay') return 'WALLET';
+  return 'CARD';
+};
+
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+  const cartItems = useAppSelector((state) => state.cart.items);
   const { lines, subtotal, isLoading: cartLoading } = useCartLines();
+  const { emptyCart } = useCartActions();
 
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [discount, setDiscount] = useState(0);
 
   const [validateCoupon, { isLoading: validatingCoupon }] = useValidateCouponMutation();
+  const [createAddress] = useCreateAddressMutation();
+  const [addCartItem] = useAddCartItemMutation();
   const [createOrder, { isLoading: placingOrder }] = useCreateOrderMutation();
 
   const shipping = subtotal >= SHIPPING_THRESHOLD || subtotal === 0 ? 0 : SHIPPING_FLAT;
@@ -76,20 +89,6 @@ export default function CheckoutPage() {
   const paymentMethod = watch('paymentMethod');
   const showCardFields = paymentMethod === 'card';
 
-  const orderPreview = useMemo(
-    () =>
-      lines.map((line) => ({
-        productId: line.productId,
-        productName: line.product.name,
-        productImage: line.product.images[0] ?? '',
-        variantName: line.variant?.name,
-        quantity: line.quantity,
-        unitPrice: line.variant?.price ?? line.product.price,
-        lineTotal: line.lineTotal,
-      })),
-    [lines],
-  );
-
   const handleApplyCoupon = async (code: string) => {
     if (!code.trim()) {
       notify.error('Enter a coupon code');
@@ -112,36 +111,39 @@ export default function CheckoutPage() {
     if (!user) return;
 
     try {
-      const order = await createOrder({
-        userId: user.id,
-        items: orderPreview,
-        status: 'pending',
-        subtotal,
-        shipping,
-        tax,
-        discount,
-        total,
-        couponCode: appliedCoupon?.code,
-        shippingAddress: {
-          id: `addr-${Date.now()}`,
-          label: 'Shipping',
-          line1: values.line1,
-          line2: values.line2,
-          city: values.city,
-          state: values.state,
-          postalCode: values.postalCode,
-          country: values.country,
-          isDefault: true,
-        },
-        paymentMethod:
-          values.paymentMethod === 'card'
-            ? `Card ending ${values.cardNumber.replace(/\s/g, '').slice(-4)}`
-            : values.paymentMethod === 'paypal'
-              ? 'PayPal'
-              : 'Apple Pay',
+      // Ensure every local line exists on the server cart before order create.
+      for (const item of cartItems) {
+        if (item.cartItemId) continue;
+        await addCartItem({
+          productId: item.productId,
+          variantId: item.variantId,
+          quantity: item.quantity,
+        }).unwrap();
+      }
+
+      const address = await createAddress({
+        type: 'SHIPPING',
+        label: 'Shipping',
+        firstName: values.firstName,
+        lastName: values.lastName,
+        phone: values.phone || '0000000000',
+        street: values.line1,
+        street2: values.line2 || undefined,
+        city: values.city,
+        state: values.state,
+        postalCode: values.postalCode,
+        country: values.country,
+        isDefault: true,
       }).unwrap();
 
-      dispatch(clearCart());
+      const order = await createOrder({
+        shippingAddressId: address.id,
+        billingAddressId: address.id,
+        paymentMethod: toApiPaymentMethod(values.paymentMethod),
+        couponCode: appliedCoupon?.code,
+      }).unwrap();
+
+      await emptyCart();
       notify.success('Order placed successfully');
       navigate(ROUTES.orderDetail(order.id));
     } catch (error) {

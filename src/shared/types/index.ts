@@ -90,6 +90,8 @@ export interface CartItem {
   productId: string;
   variantId?: string;
   quantity: number;
+  /** Server cart line id when synced with `/cart`. */
+  cartItemId?: string;
 }
 
 export interface CartLine extends CartItem {
@@ -194,13 +196,13 @@ export interface AuthResponse extends AuthTokens {
 
 export interface AnalyticsSummary {
   revenue: number;
-  revenueChange: number;
+  revenueChange?: number;
   orders: number;
-  ordersChange: number;
+  ordersChange?: number;
   customers: number;
-  customersChange: number;
+  customersChange?: number;
   conversionRate: number;
-  conversionChange: number;
+  conversionChange?: number;
   averageOrderValue: number;
   topProducts: Array<{ id: string; name: string; revenue: number; units: number }>;
   salesByDay: Array<{ date: string; revenue: number; orders: number }>;

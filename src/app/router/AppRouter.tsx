@@ -60,6 +60,12 @@ const AnalyticsPage = lazy(() => import('@/features/admin/pages/AnalyticsPage'))
 const AdminProductsPage = lazy(
   () => import('@/features/admin/pages/AdminProductsPage'),
 );
+const AdminCategoriesPage = lazy(
+  () => import('@/features/admin/pages/AdminCategoriesPage'),
+);
+const AdminBrandsPage = lazy(
+  () => import('@/features/admin/pages/AdminBrandsPage'),
+);
 const AdminOrdersPage = lazy(
   () => import('@/features/admin/pages/AdminOrdersPage'),
 );
@@ -126,8 +132,11 @@ export function AppRouter() {
           element: <AdminLayout />,
           children: [
             { index: true, element: <AdminDashboardPage /> },
+            { path: 'dashboard', element: <Navigate to="/admin" replace /> },
             { path: 'analytics', element: <AnalyticsPage /> },
             { path: 'products', element: <AdminProductsPage /> },
+            { path: 'categories', element: <AdminCategoriesPage /> },
+            { path: 'brands', element: <AdminBrandsPage /> },
             { path: 'orders', element: <AdminOrdersPage /> },
             { path: 'users', element: <AdminUsersPage /> },
             { path: 'coupons', element: <AdminCouponsPage /> },

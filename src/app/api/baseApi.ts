@@ -67,6 +67,8 @@ export const baseApi = createApi({
     'Brand',
     'Collection',
     'Order',
+    'Cart',
+    'Wishlist',
     'Coupon',
     'User',
     'Notification',

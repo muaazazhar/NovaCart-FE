@@ -510,23 +510,35 @@ export const normalizeAnalyticsSummary = (payload: unknown): AnalyticsSummary =>
   const orders = toNumber(kpis.totalOrders);
   const customers = toNumber(kpis.totalCustomers ?? kpis.totalUsers);
 
+  const optionalChange = (value: unknown): number | undefined => {
+    if (value === null || value === undefined || value === '') return undefined;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : undefined;
+  };
+
   return {
     revenue,
-    revenueChange: toNumber(kpis.revenueChange),
+    revenueChange: optionalChange(kpis.revenueChange),
     orders,
-    ordersChange: toNumber(kpis.ordersChange),
+    ordersChange: optionalChange(kpis.ordersChange),
     customers,
-    customersChange: toNumber(kpis.customersChange),
+    customersChange: optionalChange(kpis.customersChange),
     conversionRate: toNumber(kpis.conversionRate),
-    conversionChange: toNumber(kpis.conversionChange),
+    conversionChange: optionalChange(kpis.conversionChange),
     averageOrderValue: orders > 0 ? revenue / orders : toNumber(kpis.averageOrderValue),
     topProducts: topProducts.map((product, index) => {
       const row = isRecord(product) ? product : {};
+      const units = toNumber(row.units ?? row.soldCount);
+      const price = toNumber(row.price);
+      const revenueValue =
+        row.revenue !== undefined && row.revenue !== null
+          ? toNumber(row.revenue)
+          : price * units;
       return {
         id: String(row.id ?? `top-${index}`),
         name: String(row.name ?? 'Product'),
-        revenue: toNumber(row.revenue),
-        units: toNumber(row.units ?? row.soldCount),
+        revenue: revenueValue,
+        units,
       };
     }),
     salesByDay: monthlySales.map((entry, index) => {
@@ -537,15 +549,31 @@ export const normalizeAnalyticsSummary = (payload: unknown): AnalyticsSummary =>
         orders: toNumber(row.orders),
       };
     }),
+    // Order status mix — not acquisition channels. Kept under trafficSources for
+    // the existing Analytics page shape; the page title was updated to match.
     trafficSources: salesByStatus.map((entry, index) => {
       const row = isRecord(entry) ? entry : {};
-      const count = toNumber(row.count ?? row.orders ?? row.revenue);
+      const count = toNumber(
+        row.count ??
+          (isRecord(row._count) ? row._count.status : undefined) ??
+          row.orders,
+      );
       const total = salesByStatus.reduce((sum, item) => {
         const itemRow = isRecord(item) ? item : {};
-        return sum + toNumber(itemRow.count ?? itemRow.orders ?? itemRow.revenue);
+        return (
+          sum +
+          toNumber(
+            itemRow.count ??
+              (isRecord(itemRow._count) ? itemRow._count.status : undefined) ??
+              itemRow.orders,
+          )
+        );
       }, 0);
       return {
-        source: String(row.status ?? row.source ?? `Status ${index + 1}`),
+        source: String(row.status ?? row.source ?? `Status ${index + 1}`)
+          .replace(/_/g, ' ')
+          .toLowerCase()
+          .replace(/^\w/, (c) => c.toUpperCase()),
         sessions: count,
         share: total > 0 ? Math.round((count / total) * 100) : 0,
       };

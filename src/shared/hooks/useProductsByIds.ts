@@ -32,15 +32,16 @@ export const useProductsByIds = (productIds: string[]) => {
       const results = await Promise.all(
         uniqueIds.map(async (id) => {
           if (isLegacyMockProductId(id)) {
-            return { id, product: null };
+            return { id, product: null, legacy: true as const };
           }
           try {
+            // BE accepts id or slug on GET /products/:idOrSlug
             const product = await dispatch(
               productApi.endpoints.getProductBySlug.initiate(id),
             ).unwrap();
-            return { id, product };
+            return { id, product, legacy: false as const };
           } catch {
-            return { id, product: null };
+            return { id, product: null, legacy: false as const };
           }
         }),
       );
@@ -50,9 +51,9 @@ export const useProductsByIds = (productIds: string[]) => {
       const next: Record<string, Product> = {};
       const missing: string[] = [];
 
-      results.forEach(({ id, product }) => {
+      results.forEach(({ id, product, legacy }) => {
         if (product) next[id] = product;
-        else missing.push(id);
+        else if (legacy) missing.push(id);
       });
 
       setProductsById(next);

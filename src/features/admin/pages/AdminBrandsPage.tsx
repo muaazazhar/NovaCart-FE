@@ -1,0 +1,83 @@
+import { Table } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { motion } from 'framer-motion';
+import { useGetBrandsQuery } from '@/features/catalog/api/catalogApi';
+import { ErrorState } from '@/shared/components/ui/ErrorState';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
+import { PageMeta } from '@/shared/components/seo/PageMeta';
+import { LazyImage } from '@/shared/components/ui/LazyImage';
+import type { Brand } from '@/shared/types';
+import { formatNumber } from '@/shared/utils/format';
+import styles from './adminPages.module.scss';
+
+export default function AdminBrandsPage() {
+  const { data = [], isLoading, isError, refetch } = useGetBrandsQuery();
+
+  const columns: ColumnsType<Brand> = [
+    {
+      title: 'Brand',
+      key: 'name',
+      render: (_, row) => (
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <LazyImage
+            src={row.logo}
+            alt={row.name}
+            style={{ width: 48, height: 48, borderRadius: 8, objectFit: 'cover' }}
+          />
+          <div>
+            <div style={{ fontWeight: 600 }}>{row.name}</div>
+            <div className="text-muted" style={{ fontSize: 12 }}>
+              /{row.slug}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: 'Products',
+      dataIndex: 'productCount',
+      key: 'productCount',
+      render: (value: number) => formatNumber(value),
+    },
+    {
+      title: 'Description',
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: true,
+    },
+  ];
+
+  if (isError) {
+    return (
+      <>
+        <PageMeta title="Brands" description="Manage NovaCart brands." />
+        <ErrorState onRetry={() => void refetch()} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageMeta title="Brands" description="Manage NovaCart brands." />
+      <motion.div
+        className={styles.page}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
+        <PageHeader
+          eyebrow="Catalog"
+          title="Brands"
+          description="Browse brands backed by the catalog API."
+        />
+        <Table
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={data}
+          pagination={false}
+        />
+      </motion.div>
+    </>
+  );
+}

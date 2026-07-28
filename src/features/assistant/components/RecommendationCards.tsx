@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { Button } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { motion } from 'framer-motion';
-import { useAppDispatch } from '@/app/store';
-import { addToCart } from '@/features/cart/slice/cartSlice';
+import { useCartActions } from '@/features/cart/hooks/useCartActions';
 import { PriceTag } from '@/shared/components/ui/PriceTag';
 import { LazyImage } from '@/shared/components/ui/LazyImage';
 import { notify } from '@/shared/components/feedback/notify';
 import { ROUTES } from '@/shared/constants';
 import type { Product } from '@/shared/types';
+import { getApiErrorMessage } from '@/shared/utils/getApiErrorMessage';
 import styles from './assistant.module.scss';
 
 interface RecommendationCardsProps {
@@ -20,7 +20,7 @@ export function RecommendationCards({
   title = 'Recommendations',
   items,
 }: RecommendationCardsProps) {
-  const dispatch = useAppDispatch();
+  const { addItem } = useCartActions();
 
   if (!items.length) return null;
 
@@ -62,14 +62,18 @@ export function RecommendationCards({
                   type="default"
                   icon={<PlusOutlined />}
                   onClick={() => {
-                    dispatch(
-                      addToCart({
-                        productId: product.id,
-                        variantId: product.variants[0]?.id,
-                        quantity: 1,
-                      }),
-                    );
-                    notify.success(`${product.name} added to cart`);
+                    void (async () => {
+                      try {
+                        await addItem({
+                          productId: product.id,
+                          variantId: product.variants[0]?.id,
+                          quantity: 1,
+                        });
+                        notify.success(`${product.name} added to cart`);
+                      } catch (error) {
+                        notify.error(getApiErrorMessage(error));
+                      }
+                    })();
                   }}
                 >
                   Add

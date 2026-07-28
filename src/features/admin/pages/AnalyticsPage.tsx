@@ -171,8 +171,8 @@ export default function AnalyticsPage() {
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
               <div>
-                <h2 className={styles.sectionTitle}>Traffic sources</h2>
-                <p className={styles.sectionSubtitle}>Session share by channel</p>
+                <h2 className={styles.sectionTitle}>Orders by status</h2>
+                <p className={styles.sectionSubtitle}>Share of orders in each fulfillment stage</p>
               </div>
             </div>
 
@@ -185,7 +185,7 @@ export default function AnalyticsPage() {
                     <div className={styles.trafficMeta}>
                       <span className={styles.trafficSource}>{source.source}</span>
                       <span className={styles.trafficSessions}>
-                        {formatNumber(source.sessions)} sessions · {source.share}%
+                        {formatNumber(source.sessions)} orders · {source.share}%
                       </span>
                     </div>
                     <Progress

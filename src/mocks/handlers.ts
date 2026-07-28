@@ -53,6 +53,35 @@ const paginate = <T>(
   };
 };
 
+type MockCartLine = {
+  id: string;
+  productId: string;
+  variantId?: string;
+  quantity: number;
+  product: Product;
+  variant?: Product['variants'][number];
+  unitPrice: number;
+  lineTotal: number;
+};
+
+let mockCartItems: MockCartLine[] = [];
+
+const summarizeMockCart = () => {
+  const items = mockCartItems.map((item) => ({
+    ...item,
+    unitPrice: item.unitPrice,
+    lineTotal: item.unitPrice * item.quantity,
+  }));
+  return {
+    id: 'mock-cart',
+    items,
+    summary: {
+      itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
+      subtotal: items.reduce((sum, item) => sum + item.lineTotal, 0),
+    },
+  };
+};
+
 const filterProducts = (filters: ProductFilters): Product[] => {
   let result = [...mockProducts];
 
@@ -326,6 +355,76 @@ export async function handleMockRequest({
     );
   }
 
+  if (path === 'cart' && upper === 'GET') {
+    return { message: 'Cart retrieved', data: summarizeMockCart() };
+  }
+
+  if (path === 'cart/items' && upper === 'POST') {
+    const payload = body as {
+      productId: string;
+      variantId?: string;
+      quantity?: number;
+    };
+    const product = mockProducts.find((p) => p.id === payload.productId);
+    if (!product) throw { status: 404, data: { message: 'Product not found' } };
+    const quantity = Math.max(1, Number(payload.quantity) || 1);
+    const variant = payload.variantId
+      ? product.variants.find((v) => v.id === payload.variantId)
+      : undefined;
+    const existing = mockCartItems.find(
+      (item) =>
+        item.productId === payload.productId &&
+        item.variantId === payload.variantId,
+    );
+    if (existing) {
+      existing.quantity += quantity;
+    } else {
+      const unitPrice = variant?.price ?? product.price;
+      mockCartItems.unshift({
+        id: `cart-item-${Date.now()}`,
+        productId: product.id,
+        variantId: payload.variantId,
+        quantity,
+        product,
+        variant,
+        unitPrice,
+        lineTotal: unitPrice * quantity,
+      });
+    }
+    return { message: 'Cart updated', data: summarizeMockCart() };
+  }
+
+  if (path.startsWith('cart/items/') && upper === 'PATCH') {
+    const itemId = path.replace('cart/items/', '');
+    const quantity = Math.max(1, Number((body as { quantity?: number }).quantity) || 1);
+    const item = mockCartItems.find((entry) => entry.id === itemId);
+    if (!item) throw { status: 404, data: { message: 'Cart item not found' } };
+    item.quantity = quantity;
+    return { message: 'Cart updated', data: summarizeMockCart() };
+  }
+
+  if (path.startsWith('cart/items/') && upper === 'DELETE') {
+    const itemId = path.replace('cart/items/', '');
+    mockCartItems = mockCartItems.filter((entry) => entry.id !== itemId);
+    return { message: 'Cart updated', data: summarizeMockCart() };
+  }
+
+  if (path === 'cart' && upper === 'DELETE') {
+    mockCartItems = [];
+    return { message: 'Cart cleared', data: null };
+  }
+
+  if (path === 'addresses' && upper === 'POST') {
+    const payload = body as Record<string, unknown>;
+    return {
+      message: 'Address created',
+      data: {
+        id: `addr-${Date.now()}`,
+        ...payload,
+      },
+    };
+  }
+
   if (path.startsWith('orders/') && upper === 'GET') {
     const id = path.replace('orders/', '');
     const order = mockOrders.find((o) => o.id === id || o.orderNumber === id);
@@ -334,18 +433,69 @@ export async function handleMockRequest({
   }
 
   if (path === 'orders' && upper === 'POST') {
-    const payload = body as Omit<
-      Order,
-      'id' | 'orderNumber' | 'createdAt' | 'updatedAt'
-    >;
+    const payload = body as {
+      shippingAddressId?: string;
+      billingAddressId?: string;
+      paymentMethod?: string;
+      couponCode?: string;
+      userId?: string;
+      items?: Order['items'];
+      subtotal?: number;
+      shipping?: number;
+      tax?: number;
+      discount?: number;
+      total?: number;
+      shippingAddress?: Order['shippingAddress'];
+    };
+
+    const lines =
+      payload.items ??
+      mockCartItems.map((item) => ({
+        productId: item.productId,
+        productName: item.product.name,
+        productImage: item.product.images[0] ?? '',
+        variantName: item.variant?.name,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.unitPrice * item.quantity,
+      }));
+
+    const subtotal =
+      payload.subtotal ??
+      lines.reduce((sum, line) => sum + line.lineTotal, 0);
+    const shipping = payload.shipping ?? (subtotal >= 100 ? 0 : 12);
+    const discount = payload.discount ?? 0;
+    const tax = payload.tax ?? (subtotal - discount) * 0.08;
+    const total = payload.total ?? subtotal - discount + shipping + tax;
+
     const order: Order = {
-      ...payload,
       id: `order-${Date.now()}`,
       orderNumber: `NC-${10000 + mockOrders.length + 1}`,
+      userId: payload.userId ?? mockUsers[0]?.id ?? 'user-1',
+      items: lines,
+      status: 'pending',
+      subtotal,
+      shipping,
+      tax,
+      discount,
+      total,
+      couponCode: payload.couponCode,
+      shippingAddress: payload.shippingAddress ?? {
+        id: payload.shippingAddressId ?? `addr-${Date.now()}`,
+        label: 'Shipping',
+        line1: '123 Market St',
+        city: 'San Francisco',
+        state: 'CA',
+        postalCode: '94105',
+        country: 'United States',
+        isDefault: true,
+      },
+      paymentMethod: payload.paymentMethod ?? 'CARD',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
     mockOrders.unshift(order);
+    mockCartItems = [];
     return order;
   }
 
