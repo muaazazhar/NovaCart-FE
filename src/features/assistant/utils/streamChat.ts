@@ -56,7 +56,11 @@ async function* streamRemoteReply(
   });
 
   if (!response.ok) {
-    const message = `Assistant request failed (${response.status})`;
+    const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
+    const message =
+      typeof body?.message === 'string' && body.message.trim()
+        ? body.message
+        : 'The assistant could not answer right now. Please try again.';
     yield { type: 'error', message };
     return;
   }
